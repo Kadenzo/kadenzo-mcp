@@ -29,8 +29,9 @@ plan doesn't include it, so explain that instead of retrying.
 
 - Write for each network rather than pasting one caption everywhere. Per-network
   text goes in `platform_content`, keyed by platform.
-- `generate_content` drafts captions with Kadenzo's AI writer if the user wants
-  options to pick from.
+- `generate_content` drafts captions if the user wants options to pick from. Another
+  AI model writes them: Anthropic's Claude, run by Kadenzo on its servers. Say so
+  when you show the drafts.
 - `get_best_times` suggests slots from the account's own posting history.
 - Media must be a public URL (Google Drive and Dropbox share links work).
 
