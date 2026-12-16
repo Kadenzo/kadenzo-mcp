@@ -68,7 +68,7 @@ Then ask: *"List my Kadenzo accounts."*
 | `upload_media` | Upload a local image/video file, get a URL for `media_urls` (local server only) |
 | `get_account_analytics` | Recent posts + engagement metrics for an account |
 | `get_post_analytics` | Per-channel metrics for a post you scheduled |
-| `generate_content` | Generate post copy for a platform from a topic |
+| `generate_content` | Generate post copy for a platform from a topic (written by Anthropic's Claude, see below) |
 | `get_best_times` | Personalized best posting times for an account |
 | `list_mentions` | Social-listening mentions (who's talking about your keywords) |
 | `post_comment` | Post a comment/reply to your post (Instagram, Facebook, LinkedIn) |
@@ -78,6 +78,10 @@ Then ask: *"List my Kadenzo accounts."*
 | `delete_keyword` | Stop tracking a keyword (API key only) |
 | `get_listening_analytics` | Mention volume, platform split, sentiment over time |
 | `get_share_of_voice` | Brand vs competitor share of voice (Enterprise) |
+
+### Which tools use an AI model
+
+`generate_content` sends your topic, platform and goal to Kadenzo's servers, where **Anthropic's Claude** writes the post copy. Kadenzo runs that call with its own Anthropic account. The social-listening tools (`list_mentions`, `get_listening_analytics`, `get_share_of_voice`) return mentions that Kadenzo has already scored for sentiment and relevance with Anthropic's Claude. Every other tool reads or changes your Kadenzo data directly, with no model involved.
 | `list_dm_automations` | DM automation rules + funnel stats + contact usage |
 | `create_dm_automation` | Create a DM automation rule (API key only) |
 | `update_dm_automation` | Edit, pause or resume a rule (API key only) |
