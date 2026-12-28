@@ -61,6 +61,7 @@ Then ask: *"List my Kadenzo accounts."*
 |------|--------------|
 | `list_accounts` | List connected accounts (ids + platforms) |
 | `schedule_post` | Schedule a post for a future time (+ `validate_only`, `options`, `thread`) |
+| `search_instagram_songs` | Songs an Instagram account can put on a Reel: trending, or by title, artist or mood |
 | `list_posts` | List your posts, newest first (filter by status, paginate) |
 | `get_post` | One post: status, per-channel outcome, options/thread |
 | `update_post` | Edit a not-yet-published post |
@@ -72,22 +73,24 @@ Then ask: *"List my Kadenzo accounts."*
 | `get_best_times` | Personalized best posting times for an account |
 | `list_mentions` | Social-listening mentions (who's talking about your keywords) |
 | `post_comment` | Post a comment/reply to your post (Instagram, Facebook, LinkedIn) |
+| `list_comments` | Comments people left on your posts (hosted server only) |
+| `reply_to_comment` | Answer one of those comments from the account it came in on (hosted server only) |
 | `list_keywords` | List the social-listening keywords you track |
 | `add_keyword` | Track a new listening keyword (per-plan caps apply) |
 | `update_keyword` | Edit a keyword, or pause/resume it with `is_active` |
 | `delete_keyword` | Stop tracking a keyword (API key only) |
 | `get_listening_analytics` | Mention volume, platform split, sentiment over time |
 | `get_share_of_voice` | Brand vs competitor share of voice (Enterprise) |
-
-### Which tools use an AI model
-
-`generate_content` sends your topic, platform and goal to Kadenzo's servers, where **Anthropic's Claude** writes the post copy. Kadenzo runs that call with its own Anthropic account. The social-listening tools (`list_mentions`, `get_listening_analytics`, `get_share_of_voice`) return mentions that Kadenzo has already scored for sentiment and relevance with Anthropic's Claude. Every other tool reads or changes your Kadenzo data directly, with no model involved.
 | `list_dm_automations` | DM automation rules + funnel stats + contact usage |
 | `create_dm_automation` | Create a DM automation rule (API key only) |
 | `update_dm_automation` | Edit, pause or resume a rule (API key only) |
 | `delete_dm_automation` | Delete a DM automation rule (API key only) |
 
-OAuth sign-ins get 18 tools; the "API key only" ones need a key (below).
+OAuth sign-ins get 21 tools; the "API key only" ones need a key (below).
+
+### Which tools use an AI model
+
+`generate_content` sends your topic, platform and goal to Kadenzo's servers, where **Anthropic's Claude** writes the post copy. Kadenzo runs that call with its own Anthropic account. The social-listening tools (`list_mentions`, `get_listening_analytics`, `get_share_of_voice`) return mentions that Kadenzo has already scored for sentiment and relevance with Anthropic's Claude. Every other tool reads or changes your Kadenzo data directly, with no model involved.
 
 ## API key instead of OAuth
 

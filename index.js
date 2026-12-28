@@ -47,7 +47,7 @@ const ok = (data) => ({ content: [{ type: 'text', text: typeof data === 'string'
 const fail = (e) => ({ content: [{ type: 'text', text: `Error: ${e?.message || e}` }], isError: true })
 
 // Keep in sync with package.json + server.json on every release.
-const server = new McpServer({ name: 'kadenzo', version: '1.4.0' })
+const server = new McpServer({ name: 'kadenzo', version: '1.5.0' })
 
 server.tool(
   'list_accounts',
@@ -65,7 +65,7 @@ server.tool(
     scheduled_for: z.string().describe('ISO 8601 future datetime, e.g. "2026-07-02T09:00:00Z".'),
     media_urls: z.array(z.string()).optional().describe('Public image/video URLs, or URLs returned by upload_media.'),
     platform_content: z.record(z.string()).optional().describe('Per-platform text overrides, e.g. {"twitter":"shorter text"}.'),
-    options: z.record(z.any()).optional().describe('Per-platform format options, e.g. {"instagram":{"as_reel":true,"first_comment":"#tags"},"tiktok":{"privacy_level":"PUBLIC_TO_EVERYONE"}}.'),
+    options: z.record(z.any()).optional().describe('Per-platform format options, e.g. {"instagram":{"as_reel":true,"first_comment":"#tags"},"tiktok":{"privacy_level":"PUBLIC_TO_EVERYONE"}}. A song on an Instagram Reel: {"instagram":{"song":{"id":"..."}}} with an id from search_instagram_songs, for a post with exactly one video; optional song_volume and video_volume, 1-100, default 15 and 100 so a voice stays clear; use song_volume 100 when the video has no sound.'),
     thread: z.record(z.array(z.string())).optional().describe('Multi-post threads, e.g. {"x":["1/…","2/…"],"bluesky":["…"]}.'),
     validate_only: z.boolean().optional().describe('If true, validate only (dry run) and do not schedule.'),
   },
@@ -76,6 +76,17 @@ server.tool(
       return ok(await api('POST', '/posts', { body }))
     } catch (e) { return fail(e) }
   },
+)
+
+server.tool(
+  'search_instagram_songs',
+  'Songs one connected Instagram account can put on a Reel. Without a query: what is trending in the account\'s region. Pass the id of the chosen song as options.instagram.song.id in schedule_post. Not every song on Instagram is available here, and where the song starts can\'t be chosen.',
+  {
+    account_id: z.string().describe('An Instagram account id from list_accounts.'),
+    query: z.string().optional().describe('Song title, artist or mood. Leave out for trending songs.'),
+    type: z.enum(['music', 'original_sound']).optional().describe('Default music.'),
+  },
+  async ({ account_id, query, type }) => { try { return ok(await api('GET', `/accounts/${account_id}/songs`, { query: { q: query, type } })) } catch (e) { return fail(e) } },
 )
 
 server.tool(
@@ -106,7 +117,7 @@ server.tool(
     scheduled_for: z.string().optional(),
     media_urls: z.array(z.string()).optional(),
     platform_content: z.record(z.string()).optional(),
-    options: z.record(z.any()).optional(),
+    options: z.record(z.any()).optional().describe('Same as in schedule_post. {"instagram":{"song":null}} removes the song.'),
     thread: z.record(z.array(z.string())).optional(),
   },
   async ({ id, ...body }) => { try { return ok(await api('PATCH', `/posts/${id}`, { body })) } catch (e) { return fail(e) } },
@@ -331,4 +342,4 @@ server.tool(
 const transport = new StdioServerTransport()
 await server.connect(transport)
 // Keep this count in sync with the server.tool(...) blocks above.
-console.error('Kadenzo MCP server running (stdio). 23 tools available.')
+console.error('Kadenzo MCP server running (stdio). 24 tools available.')

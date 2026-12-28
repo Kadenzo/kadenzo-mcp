@@ -49,5 +49,8 @@ plan doesn't include it, so explain that instead of retrying.
 - X is metered per account: a daily post cap and a monthly cap on posts with
   links, both set by plan. A validation error names the limit.
 - Instagram carousels take 2 to 10 items.
+- An Instagram Reel can carry a song from Instagram's library. Find it with
+  `search_instagram_songs`, name the song and artist when you ask for the go-ahead,
+  and pass its id as `options.instagram.song.id`. The post needs exactly one video.
 
 Docs: https://studio.kadenzo.app/developers · Plans: https://kadenzo.app/pricing
