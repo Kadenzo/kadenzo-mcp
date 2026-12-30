@@ -66,7 +66,7 @@ Then ask: *"List my Kadenzo accounts."*
 | `get_post` | One post: status, per-channel outcome, options/thread |
 | `update_post` | Edit a not-yet-published post |
 | `cancel_post` | Cancel a scheduled post before it publishes |
-| `upload_media` | Upload a local image/video file, get a URL for `media_urls` (local server only) |
+| `upload_media` | Upload an image (up to 50 MB) or video (up to 500 MB) from your computer, get a URL for `media_urls` (local server only) |
 | `get_account_analytics` | Recent posts + engagement metrics for an account |
 | `get_post_analytics` | Per-channel metrics for a post you scheduled |
 | `generate_content` | Generate post copy for a platform from a topic (written by Anthropic's Claude, see below) |

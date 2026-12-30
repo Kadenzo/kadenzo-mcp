@@ -11,8 +11,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
-import { readFile } from 'node:fs/promises'
-import { basename } from 'node:path'
+import * as fs from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { basename, extname } from 'node:path'
 
 const API_KEY = process.env.KADENZO_API_KEY
 const BASE = (process.env.KADENZO_API_BASE || 'https://studio.kadenzo.app/api/v1').replace(/\/$/, '')
@@ -43,11 +45,33 @@ async function api(method, path, { body, query } = {}) {
   return data
 }
 
+const MEDIA_TYPES = {
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm',
+  '.avi': 'video/x-msvideo', '.flv': 'video/x-flv', '.mkv': 'video/x-matroska',
+}
+
+// The API hands out a signed link and the file goes straight to storage: its own
+// upload endpoint can't take a request over 4.5 MB, which rules out most videos.
+async function uploadFile(input) {
+  const path = input.trim().replace(/^~(?=[\\/])/, homedir())
+  const name = basename(path)
+  const type = MEDIA_TYPES[extname(path).toLowerCase()]
+  if (!type) throw new Error(`${name} is not a supported file. Use a JPEG, PNG, GIF or WebP image, or an MP4, MOV, WebM, AVI, FLV or MKV video.`)
+  const { size } = await stat(path)
+  const target = await api('POST', '/media/upload-url', { body: { filename: name, content_type: type, size } })
+  // openAsBlob (Node 19.8+) reads the file as it uploads instead of loading it all into memory.
+  const file = fs.openAsBlob ? await fs.openAsBlob(path, { type }) : new Blob([await readFile(path)], { type })
+  const res = await fetch(target.upload_url, { method: 'PUT', headers: target.headers, body: file })
+  if (!res.ok) throw new Error(`Uploading ${name} to storage failed (${res.status}). Try again.`)
+  return { media: [{ url: target.url, name, type, size }] }
+}
+
 const ok = (data) => ({ content: [{ type: 'text', text: typeof data === 'string' ? data : JSON.stringify(data, null, 2) }] })
 const fail = (e) => ({ content: [{ type: 'text', text: `Error: ${e?.message || e}` }], isError: true })
 
 // Keep in sync with package.json + server.json on every release.
-const server = new McpServer({ name: 'kadenzo', version: '1.5.0' })
+const server = new McpServer({ name: 'kadenzo', version: '1.5.1' })
 
 server.tool(
   'list_accounts',
@@ -132,20 +156,9 @@ server.tool(
 
 server.tool(
   'upload_media',
-  'Upload a local image or video file and get a hosted URL to use in media_urls when scheduling.',
+  'Upload a local image (up to 50 MB) or video (up to 500 MB) and get a hosted URL to use in media_urls when scheduling. An uploaded file that no post uses is removed after about 24 hours.',
   { path: z.string().describe('Absolute path to a local image/video file.') },
-  async ({ path }) => {
-    try {
-      if (!API_KEY) throw new Error('KADENZO_API_KEY is not set. Generate one at studio.kadenzo.app/dashboard/settings?section=api')
-      const buf = await readFile(path)
-      const fd = new FormData()
-      fd.append('file', new Blob([buf]), basename(path))
-      const res = await fetch(`${BASE}/media`, { method: 'POST', headers: { Authorization: `Bearer ${API_KEY}` }, body: fd })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(`${res.status} ${data.error || JSON.stringify(data)}`)
-      return ok(data)
-    } catch (e) { return fail(e) }
-  },
+  async ({ path }) => { try { return ok(await uploadFile(path)) } catch (e) { return fail(e) } },
 )
 
 server.tool(
